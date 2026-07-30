@@ -4,6 +4,8 @@
 
 - Fixed reversal of `addToHistory` and `showHudMessage` options on normal send (BarrierFly) (#52)
 - Fixed text selection using chained clicks and click-drag
+- Fixed an issue causing the game to freeze when using multiple coordinate offset placeholders for
+  the same axis
 
 ## 3.104.1
 
