@@ -109,14 +109,17 @@ public abstract class DragReorderList extends OptionList {
         // Verify that entry is present in list
         int index = children().indexOf(entry);
         if (index == -1) {
-            CommandKeys.LOG.error("Cannot drag entry of type '{}'. Not present in list.");
+            CommandKeys.LOG.error(
+                    "Cannot drag entry of type '{}'. Not present in list.",
+                    cls
+            );
             return false;
         }
 
         // Verify that entry's class is not the same as trailerClass
         if (cls.equals(trailerClass)) {
             CommandKeys.LOG.error(
-                    "Cannot drag entry of type '{}' at index {}. " + "Identical trailer class.",
+                    "Cannot drag entry of type '{}' at index {}. Identical trailer class.",
                     cls,
                     index
             );
@@ -144,17 +147,21 @@ public abstract class DragReorderList extends OptionList {
                 Class<? extends Entry> trailerCls = children().get(index + 1).getClass();
                 if (!trailerCls.equals(Entry.Space.class) && !trailerCls.equals(trailerClass)) {
                     CommandKeys.LOG.error(
-                            "Cannot drag entry of type '{}' at index {}. "
-                                    + "hasTrailer is true but trailer is class '{}'. "
-                                    + "Allowed trailer types: '{}', '{}'.",
+                            "Cannot drag entry of type '{}' at index {}. hasTrailer is true but trailer is class '{}'. Allowed trailer types: '{}', '{}'.",
+                            cls,
+                            index,
+                            trailerCls,
                             Entry.Space.class,
                             trailerClass
                     );
                     return false;
                 }
             } else {
-                CommandKeys.LOG.error("Cannot drag entry of type '{}' at index {}. "
-                        + "hasTrailer is true but entry is the last list element.");
+                CommandKeys.LOG.error(
+                        "Cannot drag entry of type '{}' at index {}. hasTrailer is true but entry is the last list element.",
+                        cls,
+                        index
+                );
                 return false;
             }
         }
@@ -170,10 +177,7 @@ public abstract class DragReorderList extends OptionList {
                 }
             } else {
                 CommandKeys.LOG.error(
-                        "Cannot drag entry of type '{}' at index {}. "
-                                + "Encountered unexpected type '{}' at index {} breaking "
-                                + "contiguous sub-list from {} to {}. Allowed trailer types: "
-                                + "'{}', '{}'.",
+                        "Cannot drag entry of type '{}' at index {}. Encountered unexpected type '{}' at index {} breaking contiguous sub-list from {} to {}. Allowed trailer types: '{}', '{}'.",
                         cls,
                         children().indexOf(entry),
                         children().get(i).getClass(),

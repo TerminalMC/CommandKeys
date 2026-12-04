@@ -155,15 +155,17 @@ public class PlaceholderUtil {
                         return matcher.group(1);
                     } catch (IndexOutOfBoundsException e) {
                         CommandKeys.LOG.error(
-                                "Recent chat placeholder failed: Group 1 not available: " + e);
+                                "Recent chat placeholder failed: Group 1 not available",
+                                e
+                        );
                         return fault();
                     }
                 }
             }
 
-            CommandKeys.LOG.warn("Recent chat placeholder failed: No message found: Checked " + i);
+            CommandKeys.LOG.warn("Recent chat placeholder failed: No message found: Checked {}", i);
         } catch (PatternSyntaxException e) {
-            CommandKeys.LOG.error("Recent chat placeholder failed: Invalid regex: " + e);
+            CommandKeys.LOG.error("Recent chat placeholder failed: Invalid regex", e);
         }
 
         return fault();
@@ -184,7 +186,7 @@ public class PlaceholderUtil {
                     return fault();
                 }
             } catch (PatternSyntaxException e) {
-                CommandKeys.LOG.warn("Clipboard placeholder failed: Invalid regex: " + e);
+                CommandKeys.LOG.warn("Clipboard placeholder failed: Invalid regex", e);
                 return fault();
             }
         }
@@ -236,7 +238,10 @@ public class PlaceholderUtil {
             }
         }
         if (pmSenderName == null) {
-            CommandKeys.LOG.warn("PmSenderName placeholder failed: No message found: Checked " + i);
+            CommandKeys.LOG.warn(
+                    "PmSenderName placeholder failed: No message found: Checked {}",
+                    i
+            );
             return fault();
         }
         return pmSenderName;
