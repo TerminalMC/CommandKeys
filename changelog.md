@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.104.2
+
+- Fixed reversal of `addToHistory` and `showHudMessage` options on normal send (BarrierFly) (#52)
+
 ## 3.104.1
 
 - Added a filter for invalid characters before sending text
