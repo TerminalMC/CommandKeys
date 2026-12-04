@@ -99,7 +99,6 @@ public abstract class KeyboardHandlerMixin {
      * canceled by {@link KeyboardHandlerMixin#wrapSet}.
      */
     @WrapMethod(method = "charTyped")
-    @SuppressWarnings("JavadocReference")
     private void wrapCharTyped(long windowPointer, CharacterEvent event, Operation<Void> original) {
         if (commandKeys$cancelCharTyped) {
             commandKeys$cancelCharTyped = false;

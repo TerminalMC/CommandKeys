@@ -250,17 +250,12 @@ public abstract class OptionList extends ContainerObjectSelectionList<OptionList
             return elements;
         }
 
+
         @Override
-        public void extractContent(
-                @NotNull GuiGraphicsExtractor graphics,
-                int mouseX,
-                int mouseY,
-                boolean hovered,
-                float tickDelta
-        ) {
+        public void extractContent(@NotNull GuiGraphicsExtractor graphics, boolean hovered) {
             elements.forEach((button) -> {
                 button.setY(getContentY());
-                button.extractRenderState(graphics, mouseX, mouseY, tickDelta);
+                button.extractRenderState(graphics);
             });
         }
 

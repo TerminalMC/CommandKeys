@@ -26,7 +26,7 @@ import dev.terminalmc.commandkeys.config.Profile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -50,7 +50,7 @@ public class Commands {
                 })
                 .then(literal("profile")
                         .then(argument("name", StringArgumentType.greedyString())
-                                .suggests(((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests(((ctx, builder) -> SuggestionContext.suggest(
                                         Config.get()
                                                 .getProfiles()
                                                 .stream()
