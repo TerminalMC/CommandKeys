@@ -23,10 +23,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -45,13 +42,10 @@ import static dev.terminalmc.commandkeys.util.Localization.localized;
 @SuppressWarnings("UnusedReturnValue")
 public class TextField extends EditBox {
 
-    public static final long CLICK_CHAIN_TIME = 250L;
     public static final int TEXT_COLOR_DEFAULT = 0xFFE0E0E0;
     public static final int TEXT_COLOR_ERROR = 0xFFFF5555;
     public static final int TEXT_COLOR_HINT = 0xFF555555;
     public static final int TEXT_COLOR_PREVIEW = 0xFFAAAAAA;
-
-    private final Font font;
 
     // Validation
     public final List<@NotNull Validator> validators = new ArrayList<>();
@@ -63,14 +57,6 @@ public class TextField extends EditBox {
     // Undo-redo history
     private final List<String> history = new ArrayList<>();
     private int historyIndex = -1;
-
-    // Click-drag selection
-    private double dragOriginX;
-    private int dragOriginPos;
-
-    // Double and triple-click selection
-    private long lastClickTime;
-    private int chainedClicks;
 
     public TextField(int x, int y, int width, int height) {
         this(Minecraft.getInstance().font, x, y, width, height, Component.empty(), null);
@@ -90,7 +76,6 @@ public class TextField extends EditBox {
             @Nullable Validator validator
     ) {
         super(font, x, y, width, height, msg);
-        this.font = font;
         if (validator != null) {
             this.validators.add(validator);
         }
@@ -162,79 +147,6 @@ public class TextField extends EditBox {
         if (errorTooltip == null) {
             super.setTextColor(color);
         }
-    }
-
-    // Chained clicks and click-drag
-
-    @Override
-    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
-        if (super.mouseClicked(event, doubleClick)) {
-            long time = Util.getMillis();
-            if (lastClickTime + CLICK_CHAIN_TIME > time) {
-                switch (++chainedClicks) {
-                    case 1 -> {
-                        // double-click: select word
-                        int pos = getCursorPosition();
-                        int start = pos;
-                        // If next char is space or previous char is not space,
-                        // go backwards to the start of the word.
-                        if (pos < 0) {
-                            start = 0;
-                        } else if (pos >= getValue().length() || getValue().charAt(pos) == ' ' || (
-                                pos > 0 && getValue().charAt(pos - 1) != ' ')) {
-                            start = getWordPosition(-1);
-                        }
-                        int end = getWordPosition(1);
-                        moveCursorTo(start, false);
-                        moveCursorTo(end, true);
-                    }
-                    case 2, 3 -> {
-                        // triple-click: select all
-                        // duplicated for quadruple to inhibit overshoot
-                        moveCursorToEnd(false);
-                        setHighlightPos(0);
-                    }
-                    case 4 -> {
-                        // quintuple-click: reset chain and deselect all
-                        chainedClicks = 0;
-                        setHighlightPos(getCursorPosition());
-                    }
-                }
-            } else {
-                chainedClicks = 0;
-            }
-            lastClickTime = time;
-
-            // Reset drag origin
-            dragOriginX = event.x();
-            dragOriginPos = getCursorPosition();
-
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        if (event.button() != 0)
-            return false;
-        String str = getValue();
-
-        if (event.x() < dragOriginX) { // Dragging left
-            String subLeft = str.substring(0, dragOriginPos);
-            int offsetChars =
-                    font.plainSubstrByWidth(subLeft, Mth.floor(dragOriginX - event.x()), true)
-                            .length();
-            moveCursorTo(dragOriginPos - offsetChars, true);
-        } else { // Dragging right
-            String subRight = str.substring(dragOriginPos);
-            int offsetChars =
-                    font.plainSubstrByWidth(subRight, Mth.floor(event.x() - dragOriginX), false)
-                            .length();
-            moveCursorTo(dragOriginPos + offsetChars, true);
-        }
-
-        return true;
     }
 
     // Undo-redo history

@@ -18,18 +18,13 @@ package dev.terminalmc.commandkeys.gui.widget.field;
 
 import dev.terminalmc.commandkeys.mixin.accessor.MultiLineEditBoxAccessor;
 import dev.terminalmc.commandkeys.mixin.accessor.MultilineTextFieldAccessor;
-import dev.terminalmc.commandkeys.mixin.accessor.StringViewAccessor;
 import dev.terminalmc.commandkeys.mixin.gui.MultiLineEditBoxMixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.MultiLineEditBox;
-import net.minecraft.client.gui.components.MultilineTextField;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,7 +41,6 @@ import java.util.function.Consumer;
  */
 public class MultiLineTextField extends MultiLineEditBox {
 
-    public static final long CLICK_CHAIN_TIME = 250L;
     public static final int TEXT_COLOR_DEFAULT = 0xFFE0E0E0;
     public static final int TEXT_COLOR_ERROR = 0xFFFF5555;
 
@@ -61,10 +55,6 @@ public class MultiLineTextField extends MultiLineEditBox {
     // Undo-redo history
     private final List<String> history = new ArrayList<>();
     private int historyIndex = -1;
-
-    // Double and triple-click selection
-    private long lastClickTime;
-    private int chainedClicks;
 
     public MultiLineTextField(int x, int y, int width, int height) {
         this(
@@ -178,53 +168,6 @@ public class MultiLineTextField extends MultiLineEditBox {
         super.setWidth(width);
         ((MultilineTextFieldAccessor) ((MultiLineEditBoxAccessor) this).commandkeys$getTextField()).commandkeys$setWidth(
                 width);
-    }
-
-    // Chained clicks
-
-    @Override
-    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
-        if (super.mouseClicked(event, doubleClick)) {
-            // Double-click to select all
-            long time = Util.getMillis();
-            if (lastClickTime + CLICK_CHAIN_TIME > time) {
-                MultilineTextField field =
-                        ((MultiLineEditBoxAccessor) this).commandkeys$getTextField();
-                MultilineTextFieldAccessor fieldAcc = (MultilineTextFieldAccessor) field;
-                switch (++chainedClicks) {
-                    case 1 -> {
-                        // double-click: select word
-                        field.seekCursor(
-                                Whence.ABSOLUTE,
-                                ((StringViewAccessor) (Object) field.getNextWord()).commandkeys$getBeginIndex()
-                        );
-                        int pos = fieldAcc.commandkeys$getCursor();
-                        //noinspection DataFlowIssue
-                        field.seekCursor(
-                                Whence.ABSOLUTE,
-                                ((StringViewAccessor) (Object) field.getPreviousWord()).commandkeys$getBeginIndex()
-                        );
-                        fieldAcc.commandkeys$setSelectCursor(pos);
-                    }
-                    case 2, 3 -> {
-                        // triple-click: select all
-                        // duplicated for quadruple to inhibit overshoot
-                        fieldAcc.commandkeys$setCursor(this.getValue().length());
-                        fieldAcc.commandkeys$setSelectCursor(0);
-                    }
-                    case 4 -> {
-                        // quintuple-click: reset chain and deselect all
-                        chainedClicks = 0;
-                        fieldAcc.commandkeys$setSelectCursor(fieldAcc.commandkeys$getCursor());
-                    }
-                }
-            } else {
-                chainedClicks = 0;
-            }
-            lastClickTime = time;
-            return true;
-        }
-        return false;
     }
 
     // Undo-redo history
