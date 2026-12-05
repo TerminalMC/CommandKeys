@@ -3,6 +3,7 @@
 ## 3.104.2
 
 - Fixed reversal of `addToHistory` and `showHudMessage` options on normal send (BarrierFly) (#52)
+- Fixed text selection using chained clicks and click-drag
 
 ## 3.104.1
 
