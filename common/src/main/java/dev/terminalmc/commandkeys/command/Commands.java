@@ -18,7 +18,6 @@ package dev.terminalmc.commandkeys.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.terminalmc.commandkeys.CommandKeys;
 import dev.terminalmc.commandkeys.config.Config;
@@ -26,6 +25,7 @@ import dev.terminalmc.commandkeys.config.Profile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -49,7 +49,7 @@ public class Commands {
                     return Command.SINGLE_SUCCESS;
                 })
                 .then(literal("profile")
-                        .then(argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgument.greedyString())
                                 .suggests(((ctx, builder) -> SuggestionContext.suggest(
                                         Config.get()
                                                 .getProfiles()
@@ -58,7 +58,7 @@ public class Commands {
                                 )))
                                 .executes(ctx -> {
                                     String oldName = Config.get().activeProfile().name;
-                                    String name = StringArgumentType.getString(ctx, "name");
+                                    String name = StringArgument.getString(ctx, "name");
 
                                     boolean success = false;
                                     int i = 0;

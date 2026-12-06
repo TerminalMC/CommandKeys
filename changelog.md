@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.105.0-beta.2
+
+- Fixed a network crash when connecting to a world or server
+
 ## 3.105.0-beta.1
 
 - Updated to mc26.4-rc-1
