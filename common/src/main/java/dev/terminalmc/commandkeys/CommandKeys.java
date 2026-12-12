@@ -18,7 +18,9 @@ package dev.terminalmc.commandkeys;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.datafixers.util.Pair;
+import dev.terminalmc.commandkeys.api.*;
 import dev.terminalmc.commandkeys.config.Config;
+import dev.terminalmc.commandkeys.config.Keybind;
 import dev.terminalmc.commandkeys.config.Macro;
 import dev.terminalmc.commandkeys.config.Profile;
 import dev.terminalmc.commandkeys.gui.screen.EditScreen;
@@ -45,6 +47,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import static dev.terminalmc.commandkeys.util.Localization.localized;
 import static dev.terminalmc.commandkeys.util.Localization.translationKey;
@@ -71,7 +74,7 @@ public class CommandKeys {
 
     public static boolean hasResetConfig = false;
     public static String lastConnection = "";
-    public static @Nullable InputConstants.Key ratelimitedKey = null;
+    public static @Nullable MacroInput ratelimitedKey = null;
 
     private static final List<TickCounter> rateLimiter = new ArrayList<>();
 
@@ -167,21 +170,25 @@ public class CommandKeys {
         return Minecraft.getInstance().getSingleplayerServer() != null;
     }
 
-    public static boolean canTrigger(InputConstants.Key key, boolean sendMessage) {
+    public static boolean canTrigger(MacroInput ratelimitSrc, boolean sendMessage) {
         if ((!inSingleplayer() || Config.get().ratelimitSp) && rateLimiter.size() >= Config.get()
                 .getRatelimitCount()) {
-            if (sendMessage && ratelimitedKey != key) {
+            if (sendMessage && !Objects.equals(ratelimitedKey, ratelimitSrc)) {
+                String template = ratelimitSrc instanceof Keybind
+                        ? "blocked.ratelimit"
+                        : "blocked.ratelimit.input";
+
                 Minecraft.getInstance().gui.hud.getChat()
                         .addClientSystemMessage(PREFIX.copy().append(localized(
                         "message",
-                        "blocked.ratelimit",
-                        key.getDisplayName().copy().withStyle(ChatFormatting.GRAY),
+                        template,
+                        ratelimitSrc.displayName().copy().withStyle(ChatFormatting.GRAY),
                         Component.literal(String.valueOf(Config.get().getRatelimitCount()))
                                 .withStyle(ChatFormatting.GRAY),
                         Component.literal(String.valueOf(Config.get().getRatelimitTicks()))
                                 .withStyle(ChatFormatting.GRAY)
                 ).withStyle(ChatFormatting.RED)));
-                ratelimitedKey = key;
+                ratelimitedKey = ratelimitSrc;
             }
             if (Config.getAndSave().ratelimitStrict)
                 rateLimiter.add(new TickCounter());

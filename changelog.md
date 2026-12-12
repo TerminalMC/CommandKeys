@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.104.3
+
+- Add experimental API for add-ons (#47)
+
 ## 3.104.2
 
 - Fixed reversal of `addToHistory` and `showHudMessage` options on normal send (BarrierFly) (#52)
