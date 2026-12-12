@@ -18,7 +18,10 @@ package dev.terminalmc.commandkeys.config;
 
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.terminalmc.commandkeys.api.MacroInput;
 import dev.terminalmc.commandkeys.util.JsonUtil;
+import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLMouse;
 
@@ -34,7 +37,7 @@ import java.util.Objects;
  * for {@link InputConstants.Key}, we simply serialize {@link InputConstants.Key#getName} and
  * deserialize using {@link InputConstants#getKey(String)}.</p>
  */
-public class Keybind {
+public class Keybind implements MacroInput {
 
     public static final int VERSION = 0;
     public final int version = VERSION;
@@ -94,6 +97,11 @@ public class Keybind {
         return isKeyDown(key);
     }
 
+    @Override
+    public boolean isDown() {
+        return isKeyDown();
+    }
+
     public boolean isLimitKeyDown() {
         return isKeyDown(limitKey);
     }
@@ -129,6 +137,15 @@ public class Keybind {
     @Override
     public int hashCode() {
         return Objects.hash(key, limitKey);
+    }
+
+    /**
+     * WARNING: Due to historical factors, this behaves differently to every other implementation of
+     * this interface in that it is not a complete noun phrase.
+     */
+    @Override
+    public @NotNull Component displayName() {
+        return key.getDisplayName();
     }
 
     // Validation
