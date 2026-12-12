@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.104.3-beta.1
+
+- Added an experimental API for add-ons (enderger) (#53)
+
 ## 3.104.2
 
 - Fixed reversal of `addToHistory` and `showHudMessage` options on normal send (BarrierFly) (#52)
