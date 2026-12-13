@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.105.0-beta.3
+
+- Fixed a network crash when connecting to a world or server (again)
+
 ## 3.105.0-beta.2
 
 - Fixed a network crash when connecting to a world or server

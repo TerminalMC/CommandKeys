@@ -26,7 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.arguments.StringArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -50,12 +50,12 @@ public class Commands {
                 })
                 .then(literal("profile")
                         .then(argument("name", StringArgument.greedyString())
-                                .suggests(((ctx, builder) -> SuggestionContext.suggest(
+                                .suggests(new SuggestLiteralString(
                                         Config.get()
                                                 .getProfiles()
                                                 .stream()
-                                                .map(Profile::getDisplayName), builder
-                                )))
+                                                .map(Profile::getDisplayName).toList()
+                                ).toBrigadier())
                                 .executes(ctx -> {
                                     String oldName = Config.get().activeProfile().name;
                                     String name = StringArgument.getString(ctx, "name");
