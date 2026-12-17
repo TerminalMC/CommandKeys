@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.106.0
+
+- Updated to mc26.4.1
+
 ## 3.105.0-beta.3
 
 - Fixed a network crash when connecting to a world or server (again)
