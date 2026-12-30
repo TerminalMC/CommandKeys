@@ -33,12 +33,12 @@ public final class CommandKeysApi {
     /**
      * The major API version, can have breaking changes
      */
-    public static final int API_VERSION_MAJOR = 1;
+    public static final int API_VERSION_MAJOR = 0;
 
     /**
      * The minor API version, can have only minor additions (so nothing breaking)
      */
-    public static final int API_VERSION_MINOR = 0;
+    public static final int API_VERSION_MINOR = 1;
 
     /**
      * Create a macro of a non-keyboard type
