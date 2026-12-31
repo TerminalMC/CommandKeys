@@ -19,15 +19,21 @@ package dev.terminalmc.commandkeys.config;
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.terminalmc.commandkeys.CommandKeys;
+import dev.terminalmc.commandkeys.api.MacroHandle.CycleDirection;
+import dev.terminalmc.commandkeys.api.MacroInput;
+import dev.terminalmc.commandkeys.api.MacroSpec;
 import dev.terminalmc.commandkeys.util.JsonUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -93,6 +99,9 @@ public class Macro {
     SendMode sendMode;
     public static final SendMode sendModeDefault = SendMode.SEND;
 
+    /**
+     * @see dev.terminalmc.commandkeys.api.MacroSpec.SendMode
+     */
     public enum SendMode {
         SEND(ChatFormatting.GREEN),
         TYPE(ChatFormatting.GOLD),
@@ -114,11 +123,25 @@ public class Macro {
         public Component tooltip() {
             return localized("option", "macro.send." + name() + ".tooltip");
         }
+
+        public static SendMode of(@NotNull final MacroSpec.SendMode mode) {
+            return switch (mode) {
+                case SEND -> SEND;
+                case TYPE -> TYPE;
+                case EDIT -> EDIT;
+                case CYCLE -> CYCLE;
+                case RANDOM -> RANDOM;
+                case REPEAT -> REPEAT;
+            };
+        }
     }
 
     ActivationType activationType;
     public static final ActivationType activationTypeDefault = ActivationType.HOLD;
 
+    /**
+     * @see dev.terminalmc.commandkeys.api.MacroSpec.ActivationType
+     */
     public enum ActivationType {
         HOLD(ChatFormatting.GREEN),
         VANILLA(ChatFormatting.GOLD),
@@ -136,6 +159,14 @@ public class Macro {
 
         public Component tooltip() {
             return localized("option", "macro.activation." + name() + ".tooltip");
+        }
+
+        public static ActivationType of(@NotNull final MacroSpec.ActivationType activationType) {
+            return switch (activationType) {
+                case HOLD -> HOLD;
+                case VANILLA -> VANILLA;
+                case RELEASE -> RELEASE;
+            };
         }
     }
 
@@ -401,9 +432,10 @@ public class Macro {
      */
     private transient boolean active = false;
     private transient boolean waiting = false;
-    private transient Keybind activationKeybind = null;
+    private transient @Nullable MacroInput activationInput = null;
     private transient int activeTicks = 0;
     private transient int repetitions = 0;
+    private transient boolean activationReverse = false;
 
     public void tick() {
         // Tick scheduled messages, removing those that have finished
@@ -411,12 +443,13 @@ public class Macro {
 
         if (active) {
             // Deactivate if key has been released
-            if (activationType == ActivationType.HOLD && !keybind.isKeyDown()) {
+            if (activationType == ActivationType.HOLD && !Objects.requireNonNull(activationInput).isDown()) {
                 deactivate();
             } else if (activationType == ActivationType.RELEASE && waiting) {
-                if (!keybind.isKeyDown()) {
+                Objects.requireNonNull(activationInput);
+                if (!activationInput.isDown()) {
                     waiting = false;
-                    doAction(activationKeybind);
+                    doAction(activationReverse);
                 }
             }
             // Tick ongoing actions
@@ -439,22 +472,37 @@ public class Macro {
     /**
      * @return {@code true} if ratelimited.
      */
-    public boolean trigger(@Nullable Keybind keybind, boolean ratelimited) {
+    public boolean trigger(@Nullable Keybind kb, boolean suppressRateLimitWarning) {
+        return trigger(kb, keybind, altKeybind.equals(kb), suppressRateLimitWarning);
+    }
+
+    boolean trigger(@NotNull MacroInput input, @NotNull CycleDirection direction) {
+        return trigger(input, input, direction == CycleDirection.PREVIOUS, false);
+    }
+
+    private boolean trigger(
+            @Nullable MacroInput rateLimitSource,
+            @NotNull MacroInput heldInput,
+            boolean reverse,
+            boolean suppressRateLimitWarning
+    ) {
         if (active) {
             if (activationType != ActivationType.RELEASE || !waiting) {
                 singleActionComplete();
             }
         } else {
-            // Only check ratelimiter if we've actually got something to do
-            if (keybind != null && useRatelimitStatus && !canTrigger(
-                    keybind.getKey(),
-                    !ratelimited
-            )) {
+            if (rateLimitSource != null && useRatelimitStatus
+                    && !canTrigger(rateLimitSource, !suppressRateLimitWarning)) {
                 return true;
             }
-            activate(keybind);
+            activate(heldInput, reverse);
         }
         return false;
+    }
+
+    @Contract(pure = true)
+    public boolean isActive() {
+        return active;
     }
 
     public void deactivate() {
@@ -471,20 +519,21 @@ public class Macro {
             deactivate();
     }
 
-    private void activate(@Nullable Keybind keybind) {
+    private void activate(@NotNull MacroInput input, boolean reverse) {
         active = true;
         activeTicks = -1; // trigger is processed prior to tick
         repetitions = 1;
+        activationInput = input;
 
         if (activationType == ActivationType.RELEASE) {
             waiting = true;
-            activationKeybind = keybind;
+            activationReverse = reverse;
         } else {
-            doAction(keybind);
+            doAction(reverse);
         }
     }
 
-    private void doAction(@Nullable Keybind keybind) {
+    private void doAction(boolean reverse) {
         switch (sendMode) {
             case SEND -> {
                 scheduleAll(spaceTicks != 0);
@@ -506,7 +555,7 @@ public class Macro {
                 singleActionComplete();
             }
             case CYCLE -> {
-                if (altKeybind.equals(keybind)) {
+                if (reverse) {
                     // Alt keybind cycles backwards
                     if (--cycleIndex < 0)
                         cycleIndex = messages.size() - 1;

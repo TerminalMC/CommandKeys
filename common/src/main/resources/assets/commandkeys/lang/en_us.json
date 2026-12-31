@@ -19,6 +19,7 @@
   "key.commandkeys.main.macro.16": "Macro Activator 16",
   "message.commandkeys.blocked.lengthlimit": "Prevented sending message with length %d. Length limit is set to %d.",
   "message.commandkeys.blocked.ratelimit": "Ratelimit exceeded by key %s. Ratelimit is set to %s activations in %s ticks.",
+  "message.commandkeys.blocked.ratelimit.input": "Ratelimit exceeded by %s. Ratelimit is set to %s activations in %s ticks.",
   "message.commandkeys.command.profile.failure": "Failed to switch profile.",
   "message.commandkeys.command.profile.success": "Switched profile from '%s' to '%s'.",
   "message.commandkeys.placeholderFault": "Message \"%s\" could not be sent because one or more placeholders failed to apply.",

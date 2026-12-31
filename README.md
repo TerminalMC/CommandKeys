@@ -150,6 +150,14 @@ A powerful command macro mod.
 
 </details>
 
+### API
+
+- `v3.104.3` and equivalent/later v3 releases include an experimental API to allow other mods to
+  create and trigger macros at runtime.
+- This API should be considered unstable, and will not be present (or at least, will be very
+  significantly different) in v4.
+- Refer to the `api` package for interface classes.
+
 ### Dependencies
 
 Fabric: [Fabric API](https://modrinth.com/project/P7dR8mSH), [ModMenu](https://modrinth.com/project/mOgUt4GM)
