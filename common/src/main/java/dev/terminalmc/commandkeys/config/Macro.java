@@ -185,7 +185,7 @@ public class Macro {
      * Index of next message forwards when cycling.
      */
     public transient int cycleIndex;
-    public static final int cycleIndexDefault = 0;
+    public static final int cycleIndexDefault = -1;
 
     /**
      * Label
@@ -554,11 +554,9 @@ public class Macro {
             }
             case CYCLE -> {
                 if (reverse) {
-                    // Alt keybind cycles backwards
                     if (--cycleIndex < 0)
                         cycleIndex = messages.size() - 1;
                 } else {
-                    // Main keybind cycles forwards
                     if (++cycleIndex >= messages.size())
                         cycleIndex = 0;
                 }
@@ -796,7 +794,7 @@ public class Macro {
                     activationType,
                     spaceTicks,
                     maxRepeats,
-                    0,
+                    cycleIndexDefault,
                     name,
                     mcActivatorKey,
                     keybind,

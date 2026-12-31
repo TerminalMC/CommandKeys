@@ -428,12 +428,12 @@ public class MacroOptionList extends MacroBindList {
                 if (macro.getMode().equals(CYCLE)) {
                     // Cycle index button
                     List<Integer> values = new ArrayList<>();
-                    for (int i = 0; i < macro.getMessages().size(); i++)
+                    for (int i = -1; i < macro.getMessages().size(); i++)
                         values.add(i);
                     if (values.isEmpty())
-                        values.add(0);
+                        values.add(-1);
                     if (macro.cycleIndex > values.getLast())
-                        macro.cycleIndex = 0;
+                        macro.cycleIndex = -1;
                     elements.add(CycleButton.builder(
                                     (status) -> Component.literal(status.toString()),
                                     macro.cycleIndex

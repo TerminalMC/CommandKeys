@@ -4,6 +4,7 @@
 
 - Added an experimental API for add-ons (enderger) (#53)
 - Fixed a bug causing HOLD and RELEASE mode macros to respond to release of the primary keybind only
+- Fixed a bug causing CYCLE mode macros to start from index 1 rather than 0 when stepping forward
 
 ## 3.104.2
 
