@@ -33,7 +33,6 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -433,34 +432,31 @@ public class Macro {
     private transient boolean active = false;
     private transient boolean waiting = false;
     private transient @Nullable MacroInput activationInput = null;
+    private transient boolean inputIsReverse = false;
     private transient int activeTicks = 0;
     private transient int repetitions = 0;
-    private transient boolean activationReverse = false;
 
     public void tick() {
         // Tick scheduled messages, removing those that have finished
         scheduledMessages.removeIf(ScheduledMessage::tick);
 
         if (active) {
-            // Deactivate if key has been released
-            if (activationType == ActivationType.HOLD && !Objects.requireNonNull(activationInput).isDown()) {
+            // Handle key release in HOLD and RELEASE mode
+            boolean inputIsReleased = activationInput != null && !activationInput.isDown();
+            if (activationType == ActivationType.HOLD && inputIsReleased) {
                 deactivate();
             } else if (activationType == ActivationType.RELEASE && waiting) {
-                Objects.requireNonNull(activationInput);
-                if (!activationInput.isDown()) {
+                if (inputIsReleased) {
                     waiting = false;
-                    doAction(activationReverse);
+                    doAction(inputIsReverse);
                 }
             }
             // Tick ongoing actions
             else {
-                //noinspection SwitchStatementWithTooFewBranches
-                switch (sendMode) {
-                    case REPEAT -> {
-                        if (spaceTicks == 0 || activeTicks > 0 && activeTicks % spaceTicks == 0) {
-                            if (maxRepeats == 0 || ++repetitions <= maxRepeats) {
-                                scheduleAll(false);
-                            }
+                if (sendMode == SendMode.REPEAT) {
+                    if (spaceTicks == 0 || activeTicks > 0 && activeTicks % spaceTicks == 0) {
+                        if (maxRepeats == 0 || ++repetitions <= maxRepeats) {
+                            scheduleAll(false);
                         }
                     }
                 }
@@ -472,30 +468,32 @@ public class Macro {
     /**
      * @return {@code true} if ratelimited.
      */
-    public boolean trigger(@Nullable Keybind kb, boolean suppressRateLimitWarning) {
-        return trigger(kb, keybind, altKeybind.equals(kb), suppressRateLimitWarning);
+    public boolean trigger() {
+        return trigger(keybind, false);
+    }
+
+    public boolean trigger(@NotNull Keybind kb, boolean ratelimited) {
+        return trigger(kb, altKeybind.equals(kb), ratelimited);
     }
 
     boolean trigger(@NotNull MacroInput input, @NotNull CycleDirection direction) {
-        return trigger(input, input, direction == CycleDirection.PREVIOUS, false);
+        return trigger(input, direction == CycleDirection.PREVIOUS, false);
     }
 
     private boolean trigger(
-            @Nullable MacroInput rateLimitSource,
-            @NotNull MacroInput heldInput,
+            @NotNull MacroInput triggerInput,
             boolean reverse,
-            boolean suppressRateLimitWarning
+            boolean ratelimited
     ) {
         if (active) {
             if (activationType != ActivationType.RELEASE || !waiting) {
                 singleActionComplete();
             }
         } else {
-            if (rateLimitSource != null && useRatelimitStatus
-                    && !canTrigger(rateLimitSource, !suppressRateLimitWarning)) {
+            if (useRatelimitStatus && !canTrigger(triggerInput, !ratelimited)) {
                 return true;
             }
-            activate(heldInput, reverse);
+            activate(triggerInput, reverse);
         }
         return false;
     }
@@ -524,10 +522,10 @@ public class Macro {
         activeTicks = -1; // trigger is processed prior to tick
         repetitions = 1;
         activationInput = input;
+        inputIsReverse = reverse;
 
         if (activationType == ActivationType.RELEASE) {
             waiting = true;
-            activationReverse = reverse;
         } else {
             doAction(reverse);
         }

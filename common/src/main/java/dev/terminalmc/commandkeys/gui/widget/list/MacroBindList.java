@@ -133,12 +133,13 @@ public abstract class MacroBindList extends DragReorderList {
                 return true;
             }
         } else if (sendKeybind != null && sendKeybind.getKey().equals(key)) {
+            Keybind kb = sendKeybind;
             // Trigger macro
-            Collection<Macro> macros = profile.macroMap.get(sendKeybind);
+            Collection<Macro> macros = profile.macroMap.get(kb);
             if (!macros.isEmpty()) {
                 screen.onClose();
                 minecraft.gui.setScreen(null);
-                macros.forEach((macro) -> macro.trigger(sendKeybind, false));
+                macros.forEach((macro) -> macro.trigger(kb, false));
                 return true;
             }
             sendKeybind = null;

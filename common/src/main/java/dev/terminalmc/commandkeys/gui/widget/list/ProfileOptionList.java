@@ -375,7 +375,7 @@ public class ProfileOptionList extends MacroBindList {
                         movingX, 0, list.smallWidgetWidth, height, SEND_SPRITES, (button) -> {
                     list.screen.onClose();
                     Minecraft.getInstance().gui.setScreen(null);
-                    macro.trigger(null, false);
+                    macro.trigger();
                 }
                 );
                 sendButton.setTooltip(Tooltip.create(localized(

@@ -3,6 +3,7 @@
 ## 3.104.3-beta.1
 
 - Added an experimental API for add-ons (enderger) (#53)
+- Fixed a bug causing HOLD and RELEASE mode macros to respond to release of the primary keybind only
 
 ## 3.104.2
 

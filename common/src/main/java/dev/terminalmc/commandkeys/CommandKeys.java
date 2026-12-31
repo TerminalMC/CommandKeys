@@ -42,6 +42,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
 import org.apache.logging.log4j.Logger;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -170,7 +171,7 @@ public class CommandKeys {
         return Minecraft.getInstance().getSingleplayerServer() != null;
     }
 
-    public static boolean canTrigger(MacroInput ratelimitSrc, boolean sendMessage) {
+    public static boolean canTrigger(@NotNull MacroInput ratelimitSrc, boolean sendMessage) {
         if ((!inSingleplayer() || Config.get().ratelimitSp) && rateLimiter.size() >= Config.get()
                 .getRatelimitCount()) {
             if (sendMessage && !Objects.equals(ratelimitedKey, ratelimitSrc)) {
