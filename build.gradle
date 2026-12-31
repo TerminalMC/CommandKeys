@@ -91,6 +91,7 @@ subprojects {
                     projectId = prop.safe("mod_modrinth_id")
                     minecraftVersions.addAll(prop.safeList("mc_versions_${sp.name}"))
                     changelog = cLog
+                    if (build_sources_jar == "true") additionalFiles.from(sourcesJar.archiveFile)
                     prop.safeList("${sp.name}_deps").each { dep ->
                         try {
                             final depData = prop.list("d_${sp.name}_${dep}")
